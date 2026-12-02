@@ -1,0 +1,136 @@
+{
+ "kb": [
+  {
+   "pattern": "iset|dget",
+   "flags": "i",
+   "answer": "Les ISET (Instituts Supérieurs des Études Technologiques) relèvent de la Direction Générale des Études Technologiques (DGET), qui annonce ses propres inscriptions. Suis les communiqués officiels du ministère (mes.tn).",
+   "sort_order": 10
+  },
+  {
+   "pattern": "orientation\\.tn|ao[uû]t|m[ée]dical|social",
+   "flags": "i",
+   "answer": "Attention à ne pas confondre : la réorientation d’été (août) passe par la plateforme officielle orientation.tn, alors que les concours de réorientation sont une autre procédure. Pour une réorientation pour raisons médicales ou sociales, une procédure spécifique existe : lis le communiqué officiel. Vérifie toujours sur le site officiel de ton université ou le communiqué du ministère (mes.tn).",
+   "sort_order": 20
+  },
+  {
+   "pattern": "laur[ée]at|statut|premi[èe]re inscription|[ée]galit[ée]",
+   "flags": "i",
+   "answer": "Les lauréats d’un concours de réorientation ont le statut de première inscription dans leur nouvelle filière. En cas d’égalité en fin de liste, des critères spécifiques départagent les candidats.",
+   "sort_order": 30
+  },
+  {
+   "pattern": "pomodoro",
+   "flags": "i",
+   "answer": "Pomodoro : 25 min de concentration + 5 min de pause. Le nom vient de la minuterie en forme de tomate. Essaie-le dans Réviser > Timer.",
+   "sort_order": 40
+  },
+  {
+   "pattern": "unifi",
+   "flags": "i",
+   "answer": "Un concours unifié est un concours commun à plusieurs établissements ou filières. Pour savoir si ta filière est concernée : Vérifie toujours sur le site officiel de ton université ou le communiqué du ministère (mes.tn).",
+   "sort_order": 50
+  },
+  {
+   "pattern": "session",
+   "flags": "i",
+   "answer": "La session, c’est la période pendant laquelle se déroule le concours de réorientation. Les dates sont fixées chaque année dans les communiqués officiels. Vérifie toujours sur le site officiel de ton université ou le communiqué du ministère (mes.tn).",
+   "sort_order": 60
+  },
+  {
+   "pattern": "date|quand|calendrier",
+   "flags": "i",
+   "answer": "Je ne donne pas de date de mémoire : le calendrier change chaque année. Pour 2026, les concours annuels avaient été annoncés pour mars ; pour la prochaine session, attends le communiqué officiel. Vérifie toujours sur le site officiel de ton université ou le communiqué du ministère (mes.tn).",
+   "sort_order": 70
+  },
+  {
+   "pattern": "frais|prix|\\bdt\\b|payer",
+   "flags": "i",
+   "answer": "Les frais d’inscription à un concours sont indiqués dans le communiqué de l’université ou de la DGET concernée, et peuvent varier : je ne donne pas de montant ici. Vérifie toujours sur le site officiel de ton université ou le communiqué du ministère (mes.tn).",
+   "sort_order": 80
+  },
+  {
+   "pattern": "[ée]preuve|programme",
+   "flags": "i",
+   "answer": "Chaque concours comprend 2 ou 3 épreuves sur les programmes officiels de 4e année secondaire ; leur nombre et leur type sont annoncés à l’avance pour chaque concours. Pour les matières par filière, consulte l’avis officiel de ton université (onglet Universités & Anciens Avis).",
+   "sort_order": 90
+  },
+  {
+   "pattern": "fili[èe]re|m[ée]decine|ihec|tbs|iset",
+   "flags": "i",
+   "answer": "Chaque fac a ses propres filières : consulte les avis officiels dans l’onglet Universités & Anciens Avis.",
+   "sort_order": 100
+  },
+  {
+   "pattern": "proc[ée]dure|inscri|dossier",
+   "flags": "i",
+   "answer": "Le principe : le ministère publie les règles (circulaire), puis chaque université ou la DGET annonce son concours (inscription, dossier, épreuves, résultats). Le site propose un calendrier prévisionnel, non confirmé officiellement, dans La Réo > Procédure ; seules les dates des communiqués officiels font foi. Vérifie toujours sur le site officiel de ton université ou le communiqué du ministère (mes.tn).",
+   "sort_order": 110
+  }
+ ],
+ "steps": [
+  {
+   "step_no": 1,
+   "title": "Publication des annonces",
+   "date_label": "Date non confirmée",
+   "description": "صدور البلاغات الرسمية متاع الجامعات وفتح باب الترشّح تدريجياً.",
+   "status": "pending",
+   "status_label": "En attente de publication officielle"
+  },
+  {
+   "step_no": 2,
+   "title": "Inscriptions en ligne",
+   "date_label": "Date non confirmée",
+   "description": "بداية التسجيل الإلكتروني حسب رزنامة كل جامعة.",
+   "status": "pending",
+   "status_label": "En attente de publication officielle"
+  },
+  {
+   "step_no": 3,
+   "title": "Clôture des candidatures",
+   "date_label": "Date non confirmée",
+   "description": "آخر أجل للتسجيل يختلف من جامعة لأخرى. تثبّت من التاريخ الموجود في البلاغ الرسمي.",
+   "status": "pending",
+   "status_label": "En attente de publication officielle"
+  },
+  {
+   "step_no": 4,
+   "title": "Convocations",
+   "date_label": "Date non confirmée",
+   "description": "نشر الاستدعاءات وتفاصيل الاختبارات ومراكز الامتحان.",
+   "status": "pending",
+   "status_label": "En attente de publication officielle"
+  },
+  {
+   "step_no": 5,
+   "title": "Épreuves du concours",
+   "date_label": "Date non confirmée",
+   "description": "إجراء اختبارات المناظرة حسب روزنامة كل جامعة. بعض الاختبارات تنجم تتأجّل لمواعيد لاحقة.",
+   "status": "pending",
+   "status_label": "En attente de publication officielle"
+  },
+  {
+   "step_no": 6,
+   "title": "Publication des résultats",
+   "date_label": "Date non confirmée",
+   "description": "الإعلان عن النتائج بعد استكمال الاختبارات وعمليات الترتيب.",
+   "status": "pending",
+   "status_label": "En attente de publication officielle"
+  },
+  {
+   "step_no": 7,
+   "title": "Inscription définitive",
+   "date_label": "Date non confirmée",
+   "description": "استكمال إجراءات التسجيل في المؤسسة الجامعية الجديدة بالنسبة للمقبولين، حسب الآجال المحدّدة.",
+   "status": "pending",
+   "status_label": "En attente de publication officielle"
+  }
+ ],
+ "texts": {
+  "procedure_title": "PROCÉDURE – RÉO 2027",
+  "procedure_subtitle": "Étapes de la procédure · calendrier 2027 non publié",
+  "procedure_callout_1": "Aucune date de la session 2027 n’est confirmée à ce jour : le calendrier officiel n’a pas encore été publié. Les dates seront ajoutées uniquement après la publication des communiqués officiels.",
+  "procedure_callout_2": "Dès leur publication, vérifie chaque date dans le communiqué de ton université ou de la DGET, ou sur mes.tn.",
+  "guide_badge": "Réo 2027: معلومات 2027 في انتظار confirmation الرسمي",
+  "home_note": "Plateforme non officielle · Session 2027 : dates à confirmer"
+ }
+}

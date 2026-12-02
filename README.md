@@ -1,0 +1,56 @@
+# Choufli Réo
+
+Unofficial student guide to the Tunisian university reorientation contest (Réo), rebuilt with React + Vite and Supabase.
+It keeps every feature of the single-file production site: guide, procedure, universities, Réviser (planning, Pomodoro, tasks, journey map, sounds), Communauté, REOBOT, Rou7i and the visual effects.
+
+## What lives where
+
+| Changes often → edit in Supabase (no redeploy) | Rarely changes → in the code |
+| --- | --- |
+| Procedure 2027 steps, dates and confirmation status (`procedure_steps`) | Page layouts, À propos, Infos cards, Marché |
+| Universities and their notice links (`universities`) | Rou7i messages, quotes, focus tips |
+| Guide A à Z chapters and FAQ (`guide_chapters`, `faq_items`) | REOBOT language rules (Darija / French detection) |
+| REOBOT answers (`reobot_kb`) | Privacy notice |
+| Short texts: home note, guide badge, 2027 notice, procedure callout (`site_texts`) | |
+| Community posts and moderation (`community_posts`) | |
+
+If Supabase is unreachable, the app falls back to the content bundled in `src/content/`, so pages never come up empty.
+
+## Setup
+
+1. Create a Supabase project (EU region recommended).
+2. In the SQL editor, run `supabase/migrations/20261202000000_init.sql`, then `supabase/seed.sql`
+   (or with the CLI: `supabase link` then `supabase db push`, and run the seed once).
+3. Google sign-in: Supabase → Authentication → Providers → Google (client ID and secret from Google Cloud console).
+   Add your site URL(s) under Authentication → URL Configuration (Site URL and Redirect URLs, e.g. `https://your-domain/**`).
+4. Copy `.env.example` to `.env` and fill in the project URL and anon key.
+5. `npm install` then `npm run dev`.
+
+## Deploy on Netlify
+
+- Build command `npm run build`, publish directory `dist` (already in `netlify.toml`).
+- Environment variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (optional: `VITE_REOBOT_ENDPOINT`, `VITE_REOBOT_DOC_ENDPOINT`).
+- Custom domain (OVHcloud): add the domain in Netlify, then point the DNS at Netlify as Netlify instructs. Add the final domain to Supabase redirect URLs and Google OAuth authorised origins.
+- Old links like `https://site/#reviser` redirect to the new pages automatically.
+
+## Day-to-day editing (Supabase dashboard → Table Editor)
+
+- **Confirm a procedure date:** `procedure_steps` → set `date_label` (e.g. "15 mars 2027"), `status` = `confirmed`, `status_label` (e.g. "Confirmé par le communiqué officiel"). The progress bar updates by itself.
+- **Moderate the community:** `community_posts` → filter `status = pending` → set `approved` or `rejected`. For a question, fill `answer` to publish a reply. Site reviews (`kind = review`) are only visible to you.
+- **Hide something without deleting it:** set `published = false`.
+- **Guide text format:** one paragraph per line; `- ` bullet, `1. ` numbered item, `Étape 2 – …` heading, a line starting with `⚠️` is a warning box.
+
+## Data and privacy
+
+- Guests: everything stays in the browser (same localStorage keys as the old site, so existing users keep their data).
+- Signed in: Réviser data is also stored in `user_data` and follows the user across devices (newest copy wins).
+- REOBOT history stays on the device. Rou7i stores nothing.
+- Row Level Security is on for every table; users can only read their own study data and posts, and can only create pending posts.
+
+## Project layout
+
+- `src/markup/` – page markup generated from the production HTML (styles: `src/styles/legacy.css`).
+- `src/legacy/` – the production app's interactive modules, ported as-is (Réviser, REOBOT, Rou7i, effects).
+- `src/features/` – React components: content loading, guide, procedure, universities, community.
+- `src/app/` – layout, auth, theme, toast. `src/lib/` – Supabase client, synced storage, routes.
+- `supabase/` – schema migration and seed. `scripts/generate-seed.mjs` rebuilds the seed from `src/content/`.
