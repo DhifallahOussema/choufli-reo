@@ -433,7 +433,7 @@ body.on-home header .btn.alt{color:var(--h-bx);border-color:var(--h-bx)}
 .hfnd{display:grid;grid-template-columns:240px 1fr;gap:2.6rem;align-items:center;margin:5rem 0;padding:2.4rem;background:var(--h-bei);border-radius:36px}
 #accueil .ph{aspect-ratio:4/5;border-radius:120px 120px 24px 24px;overflow:hidden;background:var(--h-rose);border:0;box-shadow:none}#accueil .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .hfnd h2{font-size:clamp(1.7rem,3vw,2.3rem);margin:0 0 1rem}.hfnd p{line-height:1.75;margin:0 0 .8rem;max-width:36rem}.hfnd .h-kick{margin-bottom:.6rem}
-.hfnd .sig{font:400 2rem Kaushan Script,cursive;color:var(--h-bx);margin:1rem 0 0}.hfnd .h-ct{margin:0}
+.hfnd .sig{font:400 2rem Kaushan Script,cursive;color:var(--h-bx);margin:1rem 0 0}.hfnd .h-ct{margin:0}.hfnd .h-mail{margin:.6rem 0 0;font-size:.95rem}.hfnd .h-mail a{color:inherit;text-decoration:underline;overflow-wrap:anywhere}
 .hcta{text-align:center;padding:4rem 1.2rem;border-radius:40px;background:var(--h-surf);color:var(--h-cr)}
 #accueil .hcta h2{color:var(--h-cr);font-size:clamp(1.9rem,4.2vw,3.2rem);max-width:40rem;margin:0 auto 1rem;line-height:1.15}#accueil .hcta em{color:var(--h-jn);background:none}
 .hcta p{font-size:1.15rem;margin:0 0 1.8rem;opacity:.92}.hcta svg{width:min(260px,60%);height:auto;margin-bottom:1.2rem;stroke:var(--h-jn);stroke-width:2;stroke-linecap:round}
