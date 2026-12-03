@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useAuth } from '../../app/Auth'
+import { GoogleButton, useAuth } from '../../app/Auth'
 import { useToast } from '../../app/Toast'
 import { byNewest, formatDate, isAdmin, loadAdmin, setSourceActive, setStatus, shownDate, type Announcement, type Source } from './announcements'
 
@@ -37,7 +37,7 @@ export default function AdminPage() {
 
   let body
   if (!ready) body = <p>Chargement…</p>
-  else if (!user) body = <div className="card"><p>Connecte-toi pour accéder à l’administration.</p><button className="btn" onClick={() => signIn()}>Se connecter avec Google</button></div>
+  else if (!user) body = <div className="card"><p>Connecte-toi pour accéder à l’administration.</p><GoogleButton onError={(m) => m && toast(m)} fallback={<button className="btn" onClick={() => signIn()}>Se connecter avec Google</button>} /></div>
   else if (admin === null) body = <p>Vérification…</p>
   else if (!admin) body = <div className="card"><p>Ce compte n’a pas accès à l’administration.</p><button className="btn alt sm" onClick={() => signOut()}>Se déconnecter</button></div>
   else {

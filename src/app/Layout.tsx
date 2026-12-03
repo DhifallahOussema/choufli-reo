@@ -81,7 +81,7 @@ export default function Layout({ tabId, children }: { tabId: string; children: R
             if (t.id === 'gate' || t.closest('#gClose')) { setGate(false); setGErr('') }
             else if (t.closest('#gGoogle')) google()
           }}>
-          <GateMarkup inApp={IN_APP_BROWSER} error={gErr} />
+          <GateMarkup inApp={IN_APP_BROWSER} error={gErr} onError={setGErr} />
         </div>
       )}
       <header>

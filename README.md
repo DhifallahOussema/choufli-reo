@@ -29,7 +29,7 @@ If Supabase is unreachable, the app falls back to the content bundled in `src/co
 ## Deploy on Netlify
 
 - Build command `npm run build`, publish directory `dist` (already in `netlify.toml`).
-- Environment variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (optional: `VITE_REOBOT_ENDPOINT`, `VITE_REOBOT_DOC_ENDPOINT`).
+- Environment variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (optional: `VITE_GOOGLE_CLIENT_ID` for Google sign-in on our own domain, `VITE_REOBOT_ENDPOINT`, `VITE_REOBOT_DOC_ENDPOINT`).
 - Custom domain (OVHcloud): add the domain in Netlify, then point the DNS at Netlify as Netlify instructs. Add the final domain to Supabase redirect URLs and Google OAuth authorised origins.
 - Old links like `https://site/#reviser` redirect to the new pages automatically.
 
