@@ -14,7 +14,6 @@ export default function UnivMarkup() {
  <ReoAnnouncements />
  <UniversityDirectory />
  <p className="cap" dir="auto">Les anciens avis sont fournis à titre indicatif. Vérifiez toujours les nouvelles annonces publiées par les universités pour la session 2027.</p>
- <p dir="auto"><a href="https://www.mes.tn/cilculaire.php?code_menu=58" target="_blank" rel="noopener">Circulaire ministérielle (mes.tn)</a> · <a href="https://services.gov.tn/enseignement-superieur-et-recherche-scientifique/" target="_blank" rel="noopener">Portail administratif officiel (services.gov.tn)</a></p>
  <p><a className="btn sm alt" href="#reo">← Retour au Guide Réorientation</a></p>
 
   </>)

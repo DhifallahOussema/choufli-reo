@@ -29,7 +29,6 @@ export default function Procedure() {
       <div className="card hl">
         <h3 dir="ltr">⚠️ À retenir</h3>
         <p dir="ltr">{texts.procedure_callout_1}</p>
-        <p dir="ltr">{texts.procedure_callout_2}</p>
       </div>
     </>
   )

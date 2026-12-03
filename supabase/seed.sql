@@ -4,7 +4,6 @@ insert into public.site_texts (key, value) values
   ($t$procedure_title$t$, $t$PROCÉDURE – RÉO 2027$t$),
   ($t$procedure_subtitle$t$, $t$Étapes de la procédure · calendrier 2027 non publié$t$),
   ($t$procedure_callout_1$t$, $t$Aucune date de la session 2027 n’est confirmée à ce jour : le calendrier officiel n’a pas encore été publié. Les dates seront ajoutées uniquement après la publication des communiqués officiels.$t$),
-  ($t$procedure_callout_2$t$, $t$Dès leur publication, vérifie chaque date dans le communiqué de ton université ou de la DGET, ou sur mes.tn.$t$),
   ($t$guide_badge$t$, $t$Réo 2027: معلومات 2027 في انتظار confirmation الرسمي$t$),
   ($t$home_note$t$, $t$Plateforme non officielle · Session 2027 : dates à confirmer$t$),
   ($t$guide_notice_title$t$, $t$⚠️ Important – Réo 2027$t$),
