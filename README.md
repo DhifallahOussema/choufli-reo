@@ -47,9 +47,10 @@ If Supabase is unreachable, the app falls back to the content bundled in `src/co
 - **Review:** open `/admin` and sign in with Google. Only accounts listed in `admins` see data:
   `insert into public.admins (user_id) select id from auth.users where email = 'her@email';` (she must have signed in once).
   Publish, reject or take down announcements; a source failing 3 times in a row is flagged, and sources can be paused.
-- Approved announcements show at the top of the Universités page (hidden when there are none).
+- Approved announcements show at the top of the Universités page: the upcoming session first, then "Documents des sessions précédentes" grouped by year (the year is read from the title or link). Each block is hidden when empty.
+- Paused for now (they time out from Supabase's servers, likely blocking foreign IPs): El Manar, Sousse, Monastir, Sfax, Gabès, Gafsa and the DGET.
 - Add a source: insert into `announcement_sources` (`parser` = `links` with a `link_pattern` regex, `wp_json`, `rss` or `dget`; `require_keyword` = false for Réo-only pages).
-- Parser tests: `node --experimental-strip-types --test supabase/functions/scan-reo/parse.test.ts`
+- Tests: `npm test`
 
 ## Data and privacy
 
