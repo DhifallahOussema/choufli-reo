@@ -40,6 +40,17 @@ If Supabase is unreachable, the app falls back to the content bundled in `src/co
 - **Hide something without deleting it:** set `published = false`.
 - **Guide text format:** one paragraph per line; `- ` bullet, `1. ` numbered item, `Étape 2 – …` heading, a line starting with `⚠️` is a warning box.
 
+## Réo announcements (auto-detected)
+
+- `scan-reo` (Supabase Edge Function, `supabase/functions/scan-reo`) reads each row of `announcement_sources`: university news pages, pages dedicated to Réo, and the DGET (ISET) site. New links whose title or URL mentions réorientation / REO / إعادة التوجيه become `pending` rows in `announcements`. On a page dedicated to Réo every new link counts; the first scan of such a page only records what is already there.
+- pg_cron runs it every 2 hours in February–April and July–September, every 6 hours otherwise. The shared secret lives in Vault (`reo_scan_secret`). Run it by hand in the SQL editor: `select public.run_reo_scan();`
+- **Review:** open `/admin` and sign in with Google. Only accounts listed in `admins` see data:
+  `insert into public.admins (user_id) select id from auth.users where email = 'her@email';` (she must have signed in once).
+  Publish, reject or take down announcements; a source failing 3 times in a row is flagged, and sources can be paused.
+- Approved announcements show at the top of the Universités page (hidden when there are none).
+- Add a source: insert into `announcement_sources` (`parser` = `links` with a `link_pattern` regex, `wp_json`, `rss` or `dget`; `require_keyword` = false for Réo-only pages).
+- Parser tests: `node --experimental-strip-types --test supabase/functions/scan-reo/parse.test.ts`
+
 ## Data and privacy
 
 - Guests: everything stays in the browser (same localStorage keys as the old site, so existing users keep their data).

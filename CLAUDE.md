@@ -18,4 +18,5 @@ See README.md (what is editable in Supabase vs in code, setup, deploy, moderatio
 
 ## Status
 - Feature parity with production done; Supabase auth (Google), editable content, moderated community, study-data sync.
-- Not yet: admin UI (use Supabase Table Editor), REOBOT AI endpoint (optional env var), Filières explorer (removed in production).
+- Réo announcement listener: `scan-reo` Edge Function + pg_cron, review at `/admin` (admins table).
+- Not yet: admin UI for content (use Supabase Table Editor), REOBOT AI endpoint (optional env var), Filières explorer (removed in production).
