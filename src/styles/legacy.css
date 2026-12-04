@@ -229,7 +229,7 @@ details.faq{border-top:1px solid rgba(127,127,127,.3);padding:.5rem 0}details.fa
 body{background:var(--bg);color:var(--tx)}body::before{display:none}#gl{display:none}#cur{border-color:var(--lk)}
 header{background:var(--bg);border-bottom:1px solid var(--bd);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .logo{color:var(--lk)}
-nav{background:var(--bg);border-top:1px solid var(--bd);grid-template-columns:repeat(7,1fr)}
+nav{background:var(--bg);border-top:1px solid var(--bd);grid-template-columns:repeat(8,1fr)}
 nav button{color:var(--tx);font-size:.58rem;padding:0 2px;line-height:1.2;transition:color .2s,background .2s}
 nav button[aria-current=page]{color:var(--lk);box-shadow:inset 0 3px var(--lk);background:none;border:0}
 @media(min-width:900px){nav{background:none;border:0;display:flex;grid-template-columns:none}nav button{font-size:.9rem;padding:0 .8rem}nav button[aria-current=page]{background:var(--p);color:var(--h-cr);box-shadow:none}nav button:not([aria-current=page]):hover{background:var(--s)}nav .navlogin{color:var(--lk);border-color:var(--lk)}}

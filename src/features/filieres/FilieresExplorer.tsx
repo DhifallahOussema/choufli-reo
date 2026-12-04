@@ -63,7 +63,7 @@ export default function FilieresExplorer() {
               </ul>
             </section>
           ))}
-          {!filtering && u.notes.length > 0 && (
+          {!query.trim() && u.notes.length > 0 && (
             <ul className="fil-notes">{u.notes.map((t, i) => <li key={i}>{t}</li>)}</ul>
           )}
         </details>
