@@ -1,0 +1,25 @@
+.fil-bar{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0 .2rem}
+.fil-bar input{flex:1 1 16rem;min-width:0;min-height:44px}
+.fil-bar select{flex:0 1 14rem;min-height:44px;max-width:100%;font:inherit;border-radius:12px;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);padding:0 .6rem}
+details.fil-uni{padding:.2rem 1rem;margin:0 0 .7rem}
+details.fil-uni>summary{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .7rem;list-style:none}
+details.fil-uni>summary::-webkit-details-marker{display:none}
+details.fil-uni>summary::before{content:"◂";display:inline-block;transition:transform .2s}
+details.fil-uni[open]>summary::before{transform:rotate(-90deg)}
+.fil-uni-n{font-weight:700;font-size:1.05rem}
+.fil-uni-fr{font-size:.82rem;color:var(--mut);font-weight:500}
+.fil-count{margin-inline-start:auto;font-size:.8rem;border:1.5px solid var(--bd);border-radius:99px;padding:0 .55rem}
+.fil-sec{margin:.4rem 0 1rem}
+.fil-sec h3{font-size:.98rem;margin:.6rem 0 .4rem;padding-inline-start:.6rem;border-inline-start:4px solid var(--p)}
+.fil-sec>ul,.fil-tests,.fil-notes{list-style:none;margin:0;padding:0}
+.fil-row{padding:.55rem 0;border-top:1px solid color-mix(in srgb,var(--bd) 35%,transparent)}
+.fil-row:first-child{border-top:0}
+.fil-name{font-weight:600;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
+.fil-code{font:600 .78rem ui-monospace,monospace;border:1.5px solid var(--bd);border-radius:8px;padding:0 .4rem}
+.fil-inst{font-size:.84rem;color:var(--mut);margin-top:.1rem}
+.fil-tests{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.35rem}
+.fil-tests li{font-size:.82rem;border-radius:99px;padding:.1rem .6rem;background:color-mix(in srgb,var(--p) 14%,transparent);border:1px solid color-mix(in srgb,var(--p) 40%,transparent)}
+.fil-tests b{white-space:nowrap}
+.fil-notes{margin:.2rem 0 1rem;font-size:.86rem;color:var(--mut)}
+.fil-notes li{margin:.3rem 0;padding-inline-start:.8rem;border-inline-start:3px solid var(--y)}
+@media (prefers-reduced-motion:reduce){details.fil-uni>summary::before{transition:none}}

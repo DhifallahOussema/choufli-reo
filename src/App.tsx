@@ -9,6 +9,7 @@ import ReviserMarkup from './markup/Reviser'
 import MarcheMarkup from './markup/Marche'
 import CommunauteMarkup from './markup/Communaute'
 import AproposMarkup from './markup/Apropos'
+import FilieresExplorer from './features/filieres/FilieresExplorer'
 
 const SUBS: Record<string, { base: string; list: string[] }> = {
   reo: { base: '/reo', list: ['guide', 'proc', 'info', 'pc'] },
@@ -56,6 +57,7 @@ export default function App() {
       <section id="marche" hidden={tab !== 'marche'}><MarcheMarkup /></section>
       <section id="communaute" hidden={tab !== 'communaute'}><CommunauteMarkup /></section>
       <section id="univ" hidden={tab !== 'univ'} lang="ar-TN" dir="rtl"><UnivMarkup /></section>
+      <section id="filieres" hidden={tab !== 'filieres'} lang="ar-TN" dir="rtl"><FilieresExplorer /></section>
       <section id="apropos" hidden={tab !== 'apropos'}><AproposMarkup /></section>
     </Layout>
   )
