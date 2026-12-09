@@ -47,10 +47,10 @@ export default function GuideRoot() {
   return (
     <>
       <p><span className="badge">{texts.guide_badge}</span></p>
-      <nav className="toc" aria-label="Sommaire">
+      <div className="toc" role="navigation" aria-label="Sommaire">
         <b>Sommaire</b>
         {chapters.map((c, i) => <button key={i} type="button" dir="auto" onClick={() => goTo(i)}>{c.title}</button>)}
-      </nav>
+      </div>
       {chapters.map((c, i) => (
         <details key={i} className="card" open={open[i]} ref={(el) => { refs.current[i] = el }}
           onToggle={(e) => { const v = e.currentTarget.open; setOpen((o) => o.map((x, j) => (j === i ? v : x))) }}>
