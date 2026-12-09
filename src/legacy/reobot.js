@@ -1,6 +1,7 @@
 /* REOBOT v2, ported verbatim. Knowledge base comes from window.REO_KB (Supabase table reobot_kb, bundled fallback). */
 
 /* REOBOT v2 */
+import { pageIdForPath } from "../lib/routes"
 export function initReobot(){
 const $=(s,r=document)=>r.querySelector(s),H=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const CFG={endpoint:import.meta.env.VITE_REOBOT_ENDPOINT||"",docEndpoint:import.meta.env.VITE_REOBOT_DOC_ENDPOINT||""}; /* endpoint = URL du proxy serveur (voir reobot-proxy.js). Vide = mode local */
@@ -29,7 +30,7 @@ if(m=x.match(/^#{1,4}\s+(.*)/)){cl();h+=`<h4>${inl(m[1])}</h4>`}else if(m=x.matc
 cl();tbl();return h}
 function inl(s){return H(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>').replace(/(^|\s)(https?:\/\/[^\s<)]+)/g,'$1<a href="$2" target="_blank" rel="noopener noreferrer">$2</a>')}
 const dir=t=>/[\u0600-\u06FF]/.test(t)?"rtl":"auto";
-function links(txt){const k=[],t=txt.toLowerCase();if(/fili[èe]re|[ée]preuve|m[ée]decine|informatique|ihec|tbs|فيلار|مادة/.test(t))k.push("fil");if(/proc[ée]dure|inscri|dossier|date|frais|[ée]tape|session/.test(t))k.push("proc");if(/guide|a [àa] z|comprendre/.test(t))k.push("guide");if(/r[ée]vis|planning|exercice|pomodoro/.test(t))k.push("rev");if(/universit|fac\b|avis|iset/.test(t))k.push("univ");return k.slice(0,2)}
+function links(txt){const k=[],t=txt.toLowerCase();if(/fili[èe]re|[ée]preuve|m[ée]decine|informatique|ihec|tbs|فيلار|مادة/.test(t))k.push("filieres");if(/proc[ée]dure|inscri|dossier|date|frais|[ée]tape|session/.test(t))k.push("proc");if(/guide|a [àa] z|comprendre/.test(t))k.push("guide");if(/r[ée]vis|planning|exercice|pomodoro/.test(t))k.push("rev");if(/universit|fac\b|avis|iset/.test(t))k.push("univ");return k.slice(0,2)}
 function sugg(k){return SUG[k[0]=="filieres"?"fil":k[0]]||SUG.def}
 function render(){if(D){renderDoc();return}body.innerHTML="";if(!cur||!cur.m.length){body.innerHTML=`<div class="hero"><h2>Comment je peux t'aider aujourd'hui ?</h2><p>Pose ta question ou choisis un sujet pour commencer.</p></div><div class="cats">${CATS.map((c,i)=>c[1]=="Décrypter un document"?"":`<button type="button" class="cat" data-c="${i}"><i>${c[0]}</i><div><b>${c[1]}</b><span>${c[2]}</span></div></button>`).join("")}</div><p style="margin:1rem 0 0;font-size:.82rem;color:var(--h-mut,#6E5560)" dir="rtl">${WELCOME}</p>`;return}
 cur.m.forEach((m,i)=>body.append(bubble(m,i===cur.m.length-1)));body.scrollTop=1e6}
@@ -101,7 +102,7 @@ async function ask(){const msgs=cur.m.filter(x=>!x.err).slice(-12).map(x=>({role
 const sm=chat(msgs[msgs.length-1].content);if(sm){await new Promise(r=>setTimeout(r,350));return sm}
 if(!CFG.endpoint){await new Promise(r=>setTimeout(r,450));const q=msgs[msgs.length-1].content;return local(q)}
 const c=new AbortController(),to=setTimeout(()=>c.abort(),30000);
-try{const r=await fetch(CFG.endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs,page:location.hash.slice(1)||"accueil"}),signal:c.signal});
+try{const r=await fetch(CFG.endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs,page:pageIdForPath(location.pathname)}),signal:c.signal});
 if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json();if(!j.reply)throw new Error("vide");return{t:j.reply,s:j.source||""}}finally{clearTimeout(to)}}
 async function run(){busy=true;btn.disabled=true;render();typing();let r;
 try{r=await ask();const k=r.nl?[]:r.l||links(cur.m[cur.m.length-1].t+" "+r.t);cur.m.push({r:"b",t:r.t,s:r.s,l:k,q:sugg(k)})}

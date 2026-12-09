@@ -12,6 +12,12 @@ export const TABS = [
 
 export const pathForId = (id: string) => TABS.find((t) => t.id === id)?.path ?? '/'
 
+/** Tab id of the page at `pathname` (accueil, reo, univ, filieres, reviser…): the page context REOBOT sends along. */
+export function pageIdForPath(pathname: string): string {
+  const first = (path: string) => '/' + (path.split('/')[1] ?? '')
+  return TABS.find((t) => t.path === pathname || first(t.path) === first(pathname))?.id ?? 'accueil'
+}
+
 /** data-nav shortcuts used on the home page and in REOBOT (from home-js). */
 export const NAV: Record<string, string> = {
   fil: '/universites',

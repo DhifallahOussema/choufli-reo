@@ -59,8 +59,8 @@ const FIELD: [RegExp, string[]][] = [
   [/marketing/, ['تسويق']],
   [/electroni|electrique|electrotech/, ['الكترونيك', 'كهرباء', 'كهروتقني']],
   [/mecani/, ['ميكانيك']],
-  [/genie civil/, ['هندسه مدنيه']],
-  [/architect/, ['هندسه معماريه']],
+  [/genie civil/, ['مدنيه']],
+  [/architect/, ['معماريه']],
   [/touris/, ['سياح']],
   [/design/, ['تصميم']],
   [/musique|musiq/, ['موسيق']],
@@ -72,6 +72,32 @@ const FIELD: [RegExp, string[]][] = [
   [/patrimoine/, ['تراث', 'ممتلكات']],
   [/geomati/, ['جيوماتيك']],
   [/energie/, ['طاقه']],
+  [/medecin(?!e? dentaire)|(?:^|\s)(?:الطب|طب)(?:\s|$)/, ['=طب!اسنان']],
+  [/pharmac|صيدل/, ['صيدل']],
+  [/dentaire|dentiste|اسنان/, ['اسنان']],
+  [/ingenieur|ingenierie/, ['هندس']],
+  [/kine|physiotherap|reeducation/, ['علاج الطبيعي']],
+  [/sage.?femme|obstetri|maieutique|قابله|توليد/, ['توليد']],
+  [/orthophon/, ['نطق']],
+  [/nutrition|dietet/, ['تغذيه']],
+  [/radiolog|imagerie/, ['تصوير الطبي']],
+  [/anesthesi|reanimation/, ['تبنيج', 'انعاش']],
+  [/optique|opticien|lunettes/, ['بصريات']],
+  [/traduction|traducteur/, ['ترجمه']],
+  [/cinema|audiovisuel/, ['سينما']],
+  [/theatre/, ['مسرح']],
+  [/archeolog/, ['اثار']],
+  [/bibliotheq|documentation|archiviste/, ['مكتبات', 'توثيق']],
+  [/logistique/, ['لوجستي']],
+  [/transport/, ['نقل']],
+  [/textile/, ['نسيج']],
+  [/hotel|hotellerie/, ['فندق']],
+  [/biotech/, ['بيوتكنولوجيا']],
+  [/sciences? de l.?education/, ['تربيه']],
+  [/islam|charia|theolog/, ['شرعيه', 'اسلاميه']],
+  [/travail social|service social|assistant social/, ['خدمه الاجتماعيه']],
+  [/telecom|reseaux/, ['اتصال']],
+  [/beaux.?arts|arts? plastiques?/, ['فنون']],
 ]
 const FIL_INTENT = /fili|epreuve|matiere|examen|concours|licence|specialit|programme|coef|mawad|madd?a|imti7an|imtihan|ta5as|takhas|ijaza|اجازه|ماده|مواد|امتحان|اختبار|تخصص|اختصاص|مناظره|ضارب/
 
@@ -82,36 +108,85 @@ function fieldStems(q: string): string[] {
   for (const w of words(q)) if (/^[؀-ۿ]{4,}$/.test(w) && !GENERIC_AR.has(w)) stems.push(w.replace(/(?:يه|ه)$/, ''))
   return [...new Set(stems)]
 }
-const GENERIC_AR = new Set('اجازه اجازة علوم ماده مواد امتحان امتحانات اختبار اختبارات تخصص اختصاص اختصاصات مناظره شعبه جامعه كليه معهد ريو توجيه اعاده تسجيل نعدي نقرا'.split(' '))
+const GENERIC_AR = new Set(('اجازه اجازة علوم ماده مواد امتحان امتحانات اختبار اختبارات تخصص اختصاص اختصاصات مناظره شعبه جامعه كليه معهد ريو توجيه اعاده تسجيل نعدي نقرا ' +
+  'صفاقس سوسه منستير قابس قفصه جندوبه قيروان منوبه قرطاج منار زيتونه').split(' '))
+
+/**
+ * Stem syntax: a plain stem matches inside the folded name; "=stem" matches a whole word only
+ * ("=طب" must not hit "الطبي" or "الطبيعي"); "stem!x" refuses names containing x.
+ */
+export function nameHas(name: string, stem: string): boolean {
+  const [pos, neg] = stem.split('!')
+  if (neg && name.includes(neg)) return false
+  if (pos.startsWith('=')) {
+    const w = pos.slice(1)
+    return name.split(/[^ء-ي]+/).some((t) => t === w || t === 'ال' + w)
+  }
+  return name.includes(pos)
+}
+
+/** Universities / cities a student can name. `city` also matches institutions named after it (e.g. "كلية الطب بصفاقس" filed under Monastir). */
+const UNI: { re: RegExp; id: string; label: string; city?: string }[] = [
+  { re: /el ?manar|المنار/, id: 'tunis-el-manar', label: 'Université de Tunis El Manar' },
+  { re: /carthage|قرطاج/, id: 'carthage', label: 'Université de Carthage' },
+  { re: /mann?ouba|منوبه/, id: 'manouba', label: 'Université de la Manouba', city: 'منوبه' },
+  { re: /[ez]+itouna|zaytouna|زيتونه/, id: 'zitouna', label: 'Université Ez-Zitouna' },
+  { re: /jendouba|جندوبه/, id: 'jendouba', label: 'Université de Jendouba', city: 'جندوبه' },
+  { re: /kairouan|kairaouan|qayrawan|قيروان/, id: 'kairouan', label: 'Université de Kairouan', city: 'قيروان' },
+  { re: /monastir|منستير/, id: 'monastir', label: 'Université de Monastir', city: 'منستير' },
+  { re: /sousse|سوسه/, id: 'sousse', label: 'Université de Sousse', city: 'سوسه' },
+  { re: /sfax|sfakes|صفاقس/, id: 'sfax', label: 'Université de Sfax', city: 'صفاقس' },
+  { re: /gabes|قابس/, id: 'gabes', label: 'Université de Gabès', city: 'قابس' },
+  { re: /gafsa|قفصه/, id: 'gafsa', label: 'Université de Gafsa', city: 'قفصه' },
+  { re: /\bisets?\b/, id: 'iset', label: 'les ISET' },
+]
 
 export function findFilieres(query: string, unis: University[]): Hit | null {
   const f = fold(query)
   const stems = fieldStems(query)
   if (!stems.length) return null
   if (!FIL_INTENT.test(f) && words(query).length > 3) return null
+  const scope = UNI.filter((x) => x.re.test(f))
 
   type G = { name: string; tests: string; places: string[] }
-  const groups = new Map<string, G>()
-  for (const u of unis) for (const s of u.sections) for (const r of s.rows) {
-    const name = fold(r.name)
-    if (!stems.some((st) => name.includes(st))) continue
-    const tests = r.tests.map((t) => t.subject + (t.coef ? ` (coef ${t.coef})` : '')).join(' · ')
-    const key = r.name + '|' + tests
-    const g = groups.get(key) ?? { name: r.name, tests, places: [] }
-    const place = u.fr.replace(/ —.*$/, '')
-    if (!g.places.includes(place)) g.places.push(place)
-    groups.set(key, g)
+  const collect = (only: typeof UNI) => {
+    const groups = new Map<string, G>()
+    for (const u of unis) for (const s of u.sections) for (const r of s.rows) {
+      const name = fold(r.name)
+      if (!stems.some((st) => nameHas(name, st))) continue
+      if (only.length && !only.some((x) => u.id === x.id || (x.city && fold(r.inst ?? '').includes(x.city)))) continue
+      const tests = r.tests.map((t) => t.subject + (t.coef ? ` (coef ${t.coef})` : '')).join(' · ')
+      const key = r.name + '|' + tests
+      const g = groups.get(key) ?? { name: r.name, tests, places: [] }
+      // The faculty/institute is the real place; the university only holds the notice (medicine in Sfax is filed under Monastir).
+      const place = r.inst ?? u.fr.replace(/ —.*$/, '')
+      if (!g.places.includes(place)) g.places.push(place)
+      groups.set(key, g)
+    }
+    // Specialties that list their épreuves first (ISET notices give none), then the most widespread.
+    return [...groups.values()].sort((a, b) => Number(!!b.tests) - Number(!!a.tests) || b.places.length - a.places.length)
   }
-  if (!groups.size) return null
-  const list = [...groups.values()].sort((a, b) => b.places.length - a.places.length)
-  const shown = list.slice(0, 4)
-  const lines = shown.map((g) =>
-    `**${g.name}**\n- Épreuves : ${g.tests || 'non précisées dans l’avis'}\n- Où : ${g.places.slice(0, 4).join(', ')}${g.places.length > 4 ? ` (+${g.places.length - 4})` : ''}`)
-  const more = list.length > shown.length ? `\n\n${list.length - shown.length} autre(s) spécialité(s) proche(s) : vois Filières & Épreuves.` : ''
+  const render = (list: G[]) => {
+    const shown = list.slice(0, 4)
+    const lines = shown.map((g) =>
+      `**${g.name}**\n- Épreuves : ${g.tests || 'non précisées dans l’avis'}\n- Où : ${g.places.slice(0, 4).join(', ')}${g.places.length > 4 ? ` (+${g.places.length - 4})` : ''}`)
+    const more = list.length > shown.length ? `\n\n${list.length - shown.length} autre(s) spécialité(s) proche(s) : vois Filières & Épreuves.` : ''
+    return lines.join('\n\n') + more
+  }
+  const SRC = 'Filières & épreuves, avis de la session 2026 (à vérifier sur mes.tn et le site de l’université).'
+  const where = scope.map((x) => x.label).join(', ')
+
+  const list = collect(scope)
+  if (list.length) {
+    return { t: `D’après les avis de la **session 2026**${where ? ` (${where})` : ''} (référence, à revérifier dès la publication des avis 2027) :\n\n${render(list)}`, s: SRC, l: ['filieres', 'univ'] }
+  }
+  if (!scope.length) return null
+  // Honest "not there": say so, then show where it does appear.
+  const elsewhere = collect([])
+  if (!elsewhere.length) return null
   return {
-    t: `D’après les avis de la **session 2026** (référence, à revérifier dès la publication des avis 2027) :\n\n${lines.join('\n\n')}${more}`,
-    s: 'Filières & épreuves, avis de la session 2026 (à vérifier sur mes.tn et le site de l’université).',
-    l: ['filieres', 'univ'],
+    t: `Je n’ai pas trouvé cette spécialité pour ${where} dans les avis de la **session 2026**. Elle apparaît ailleurs :\n\n${render(elsewhere)}`,
+    s: SRC, l: ['filieres', 'univ'],
   }
 }
 
