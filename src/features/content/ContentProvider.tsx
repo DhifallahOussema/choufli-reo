@@ -2,6 +2,9 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { supabase } from '../../lib/supabase'
 import guide from '../../content/guide.json'
 import dynamic from '../../content/dynamic.json'
+import { RAW_FILIERES } from '../../content/filieres'
+import { parseUniversity } from '../filieres/parse'
+import { buildGuideIndex, findFilieres, searchGuide } from '../reobot/retrieve'
 
 /** Content Ouss can change in Supabase without a redeploy. Bundled JSON is the offline fallback. */
 export type Content = {
@@ -30,6 +33,14 @@ export function setKb(kb: Content['kb']) {
 }
 setKb(fallback.kb)
 
+/** REOBOT local search over the guide (refreshed with Supabase content) and the 2026 filières data. */
+const UNIS = RAW_FILIERES.map(parseUniversity)
+function setReobotDocs(c: Pick<Content, 'faq' | 'chapters'>) {
+  const index = buildGuideIndex(c)
+  window.REO_LOCAL = { filiere: (q) => findFilieres(q, UNIS), guide: (q) => searchGuide(q, index) }
+}
+setReobotDocs(fallback)
+
 async function load(): Promise<Content | null> {
   if (!supabase) return null
   const q = (t: string, order: string) => supabase!.from(t).select('*').eq('published', true).order(order)
@@ -51,7 +62,7 @@ async function load(): Promise<Content | null> {
 export function ContentProvider({ children }: { children: ReactNode }) {
   const [content, setContent] = useState(fallback)
   useEffect(() => {
-    load().then((c) => { if (c) { setContent(c); setKb(c.kb) } }).catch(() => { /* keep fallback */ })
+    load().then((c) => { if (c) { setContent(c); setKb(c.kb); setReobotDocs(c) } }).catch(() => { /* keep fallback */ })
   }, [])
   return <Ctx.Provider value={content}>{children}</Ctx.Provider>
 }

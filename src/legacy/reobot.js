@@ -5,7 +5,7 @@ export function initReobot(){
 const $=(s,r=document)=>r.querySelector(s),H=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const CFG={endpoint:import.meta.env.VITE_REOBOT_ENDPOINT||"",docEndpoint:import.meta.env.VITE_REOBOT_DOC_ENDPOINT||""}; /* endpoint = URL du proxy serveur (voir reobot-proxy.js). Vide = mode local */
 const KEY="reobot.convs.v1",MAX=30;
-const ROUTES={fil:["#univ","","Universités & Anciens Avis"],proc:["#reo","proc","Procédure"],guide:["#reo","guide","Guide A à Z"],rev:["#reviser","home","Réviser"],univ:["#univ","","Universités & Anciens Avis"]};
+const ROUTES={fil:["#univ","","Universités & Anciens Avis"],proc:["#reo","proc","Procédure"],guide:["#reo","guide","Guide A à Z"],rev:["#reviser","home","Réviser"],univ:["#univ","","Universités & Anciens Avis"],filieres:["/filieres","","Filières & Épreuves"]};
 const CATS=[["🧭","Comprendre la Réo","Explique-moi les étapes de la réorientation."],["🎓","Explorer les filières","Aide-moi à découvrir les filières disponibles."],["📝","Comprendre les épreuves","Quelles matières dois-je préparer pour cette filière ?"],["📄","Décrypter un document","Un communiqué difficile à comprendre ? Ajoute ton document pour en extraire les informations importantes."],["🗓️","Organiser mes révisions","Aide-moi à préparer un programme de révision."]];
 const SUG={proc:["Quelles sont les dates à vérifier ?","Où trouver le communiqué officiel ?"],fil:["Quelles épreuves pour cette filière ?","Où voir les anciens avis des universités ?"],rev:["Fais-moi un planning de révision","C'est quoi la méthode Pomodoro ?"],def:["Explique-moi la procédure","Comment choisir une filière ?"]};
 const AV='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6B1D3A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/><path d="M19 4v3M20.5 5.5h-3"/></svg>';
@@ -30,7 +30,7 @@ cl();tbl();return h}
 function inl(s){return H(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>').replace(/(^|\s)(https?:\/\/[^\s<)]+)/g,'$1<a href="$2" target="_blank" rel="noopener noreferrer">$2</a>')}
 const dir=t=>/[\u0600-\u06FF]/.test(t)?"rtl":"auto";
 function links(txt){const k=[],t=txt.toLowerCase();if(/fili[èe]re|[ée]preuve|m[ée]decine|informatique|ihec|tbs|فيلار|مادة/.test(t))k.push("fil");if(/proc[ée]dure|inscri|dossier|date|frais|[ée]tape|session/.test(t))k.push("proc");if(/guide|a [àa] z|comprendre/.test(t))k.push("guide");if(/r[ée]vis|planning|exercice|pomodoro/.test(t))k.push("rev");if(/universit|fac\b|avis|iset/.test(t))k.push("univ");return k.slice(0,2)}
-function sugg(k){return SUG[k[0]]||SUG.def}
+function sugg(k){return SUG[k[0]=="filieres"?"fil":k[0]]||SUG.def}
 function render(){if(D){renderDoc();return}body.innerHTML="";if(!cur||!cur.m.length){body.innerHTML=`<div class="hero"><h2>Comment je peux t'aider aujourd'hui ?</h2><p>Pose ta question ou choisis un sujet pour commencer.</p></div><div class="cats">${CATS.map((c,i)=>c[1]=="Décrypter un document"?"":`<button type="button" class="cat" data-c="${i}"><i>${c[0]}</i><div><b>${c[1]}</b><span>${c[2]}</span></div></button>`).join("")}</div><p style="margin:1rem 0 0;font-size:.82rem;color:var(--h-mut,#6E5560)" dir="rtl">${WELCOME}</p>`;return}
 cur.m.forEach((m,i)=>body.append(bubble(m,i===cur.m.length-1)));body.scrollTop=1e6}
 function bubble(m,last){const d=document.createElement("div");d.className="m "+(m.r=="u"?"u":m.err?"err":"b");
@@ -88,8 +88,13 @@ const S=isFr(n)?ST_FR:ST_AR,p=[];
 if(gr)p.push(S.g);if(f.how)p.push(S.how);if(f.th)p.push(S.th);if(f.by)p.push(S.by);if(ack)p.push(S.ok);if(f.who)p.push(S.who);
 const end=f.by&&!gr&&!f.how&&!f.th&&!f.who;
 return{t:p.join(" ")+(end?"":"\n\n"+S.cta),s:"",nl:1}}
-function local(v){const X=expand(v),kb=[...(window.REO_KB||[]).filter(x=>!/programme/.test(x[0].source)),...XKB,...(window.REO_KB||[]).filter(x=>/programme/.test(x[0].source))],k=kb.find(x=>x[0].test(X.q));
+/* Réponses locales enrichies (src/features/reobot/retrieve.ts) : filières 2026, FAQ et chapitres du guide. Aucune IA, aucun serveur. */
+function local(v){const R=window.REO_LOCAL,fh=R&&R.filiere(v);if(fh)return fh;
+const raw=(window.REO_KB||[]).find(x=>!/programme/.test(x[0].source)&&x[0].test(v));if(raw)return{t:raw[1],s:"Base locale de Choufli Réo (à vérifier sur mes.tn)."};
+const gh=R&&R.guide(v);if(gh&&gh.score>=4.3)return gh;
+const X=expand(v),kb=[...(window.REO_KB||[]).filter(x=>!/programme/.test(x[0].source)),...XKB,...(window.REO_KB||[]).filter(x=>/programme/.test(x[0].source))],k=kb.find(x=>x[0].test(X.q));
 if(k)return{t:k[1],s:"Base locale de Choufli Réo (à vérifier sur mes.tn)."};
+if(gh)return gh;
 if(X.hit)return{t:UNSURE+"\n\nTu peux reformuler, ou consulter les pages du site ci-dessous."};
 return{t:offT(v),nl:1}}
 async function ask(){const msgs=cur.m.filter(x=>!x.err).slice(-12).map(x=>({role:x.r=="u"?"user":"assistant",content:x.t}));
@@ -99,7 +104,7 @@ const c=new AbortController(),to=setTimeout(()=>c.abort(),30000);
 try{const r=await fetch(CFG.endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs,page:location.hash.slice(1)||"accueil"}),signal:c.signal});
 if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json();if(!j.reply)throw new Error("vide");return{t:j.reply,s:j.source||""}}finally{clearTimeout(to)}}
 async function run(){busy=true;btn.disabled=true;render();typing();let r;
-try{r=await ask();const k=r.nl?[]:links(cur.m[cur.m.length-1].t+" "+r.t);cur.m.push({r:"b",t:r.t,s:r.s,l:k,q:sugg(k)})}
+try{r=await ask();const k=r.nl?[]:r.l||links(cur.m[cur.m.length-1].t+" "+r.t);cur.m.push({r:"b",t:r.t,s:r.s,l:k,q:sugg(k)})}
 catch(e){cur.m.push({r:"b",err:1,t:"Connexion impossible pour le moment. Vérifie ta connexion puis réessaie."})}
 busy=false;btn.disabled=false;save();render()}
 function send(t){t=t.trim();if(!t||busy)return;if(D){if(D.step=="result")askDoc(t);return}if(!cur||!convs.includes(cur)){cur={id:Date.now(),t:t.slice(0,48),m:[]};convs.unshift(cur)}cur.m.push({r:"u",t});inp.value="";run()}

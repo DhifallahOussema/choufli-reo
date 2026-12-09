@@ -20,4 +20,5 @@ See README.md (what is editable in Supabase vs in code, setup, deploy, moderatio
 - Feature parity with production done; Supabase auth (Google), editable content, moderated community, study-data sync.
 - Filières & épreuves explorer at `/filieres` (session 2026 data in `src/content/filieres.ts`, reference only).
 - Réo announcement listener: `scan-reo` Edge Function + pg_cron, review at `/admin` (admins table).
+- REOBOT runs fully in the browser (no AI, no API cost): small talk, then `src/features/reobot/retrieve.ts` (2026 filières + guide FAQ/chapters) and the `reobot_kb` rules.
 - Not yet: admin UI for content (use Supabase Table Editor), REOBOT AI endpoint (optional env var).
