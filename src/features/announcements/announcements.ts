@@ -50,3 +50,16 @@ export async function isAdmin(): Promise<boolean> {
   const { data } = await supabase.rpc('is_admin')
   return data === true
 }
+
+export type Stats = {
+  generated_at: string; users_total: number; users_7d: number; users_30d: number; active_7d: number; active_30d: number
+  with_study_data: number; signups_by_day: { day: string; n: number }[]
+  posts: Record<string, number>; announcements: Record<string, number>
+}
+
+/** Aggregate counts only (no personal data). The database refuses non-admins. */
+export async function loadStats(): Promise<Stats | null> {
+  if (!supabase) return null
+  const { data, error } = await supabase.rpc('admin_stats')
+  return error ? null : (data as Stats)
+}

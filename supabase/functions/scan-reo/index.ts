@@ -25,7 +25,9 @@ function parse(s: Source, body: string): Item[] {
   }
 }
 
-async function scan(s: Source) {
+type Added = { title: string; url: string; source: string }
+
+async function scan(s: Source, inserted: Added[]) {
   const now = new Date().toISOString()
   try {
     const { status, body } = await fetchText(s.url)
@@ -51,10 +53,11 @@ async function scan(s: Source) {
       return []
     })
     if (found.length) {
-      const { error } = await db.from('announcements').upsert(
+      const { data: added, error } = await db.from('announcements').upsert(
         found.map((i) => ({ source_id: s.id, source_name: s.name.replace(/ \(page Réo\)$/, ''), title: i.title, url: i.url, published_at: i.publishedAt ?? null, matched_keyword: i.kw })),
-        { onConflict: 'url', ignoreDuplicates: true })
+        { onConflict: 'url', ignoreDuplicates: true }).select('title,url')
       if (error) throw error
+      inserted.push(...(added ?? []).map((a) => ({ ...a, source: s.name.replace(/ \(page Réo\)$/, '') })))
     }
     await db.from('announcement_sources').update({ last_checked_at: now, last_ok_at: now, last_status: status, last_error: null, fail_count: 0, last_found: found.length, updated_at: now }).eq('id', s.id)
     return { source: s.name, ok: true, status, links: items.length, new: fresh.length, found: found.length, baseline }
@@ -66,6 +69,28 @@ async function scan(s: Source) {
   }
 }
 
+const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
+
+/** One email to the admin when new pending documents were detected. Does nothing unless both secrets are set. */
+async function notify(added: Added[]): Promise<string> {
+  const key = Deno.env.get('RESEND_API_KEY'), to = Deno.env.get('NOTIFY_EMAIL')
+  if (!added.length) return 'nothing new'
+  if (!key || !to) return 'email not configured'
+  const site = Deno.env.get('SITE_URL') ?? 'https://chouflireo.com'
+  const list = added.map((a) => `<li><a href="${esc(a.url)}">${esc(a.title)}</a> <small>(${esc(a.source)})</small></li>`).join('')
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from: Deno.env.get('NOTIFY_FROM') ?? 'Choufli Réo <onboarding@resend.dev>', to: [to],
+      subject: `🔔 ${added.length} document${added.length > 1 ? 's' : ''} réorientation à valider`,
+      html: `<p>Détecté${added.length > 1 ? 's' : ''} automatiquement, en attente de validation (rien n’est public) :</p><ul>${list}</ul><p><a href="${site}/admin">Ouvrir l’administration</a></p>`,
+    }),
+    signal: AbortSignal.timeout(15_000),
+  }).catch((e) => ({ ok: false, status: String(e) }) as Response)
+  return res.ok ? 'sent' : `email failed (${res.status})`
+}
+
 Deno.serve(async (req) => {
   const given = req.headers.get('x-scan-secret')
   const { data: ok } = given ? await db.rpc('reo_scan_secret_ok', { s: given }) : { data: false }
@@ -74,6 +99,8 @@ Deno.serve(async (req) => {
   if (error) return Response.json({ error: error.message }, { status: 500 })
   const sources = data as Source[]
   // One request per source, all at once: hosts differ, and the run must stay well under the function's time limit.
-  const results = await Promise.all(sources.map(scan))
-  return Response.json({ at: new Date().toISOString(), results })
+  const inserted: Added[] = []
+  const results = await Promise.all(sources.map((s) => scan(s, inserted)))
+  const notification = await notify(inserted)
+  return Response.json({ at: new Date().toISOString(), results, notification })
 })
