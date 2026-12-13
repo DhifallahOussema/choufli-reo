@@ -44,8 +44,8 @@ If Supabase is unreachable, the app falls back to the content bundled in `src/co
 
 - `scan-reo` (Supabase Edge Function, `supabase/functions/scan-reo`) reads each row of `announcement_sources`: university news pages, pages dedicated to Réo, and the DGET (ISET) site. New links whose title or URL mentions réorientation / REO / إعادة التوجيه become `pending` rows in `announcements`. On a page dedicated to Réo every new link counts; the first scan of such a page only records what is already there.
 - pg_cron runs it every 2 hours in February–April and July–September, every 6 hours otherwise. The shared secret lives in Vault (`reo_scan_secret`). Run it by hand in the SQL editor: `select public.run_reo_scan();`
-- **Review:** open `/admin` and sign in with Google. Only accounts listed in `admins` see data:
-  `insert into public.admins (user_id) select id from auth.users where email = 'her@email';` (she must have signed in once).
+- **Review:** open `/admin` and sign in with Google. Only admins see data. Add one by Google email (works before their first sign-in):
+  `insert into public.admin_emails (email) values ('someone@gmail.com');` (lowercase).
   Publish, reject or take down announcements; a source failing 3 times in a row is flagged, and sources can be paused.
 - Approved announcements show at the top of the Universités page: the upcoming session first, then "Documents des sessions précédentes" grouped by year (the year is read from the title or link). Each block is hidden when empty.
 - Paused for now (they time out from Supabase's servers, likely blocking foreign IPs): El Manar, Sousse, Monastir, Sfax, Gabès, Gafsa and the DGET.
