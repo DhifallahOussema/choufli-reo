@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
+import CommunityAdmin from '../admin/CommunityAdmin'
 import { GoogleButton, useAuth } from '../../app/Auth'
 import { useToast } from '../../app/Toast'
 import { byNewest, formatDate, isAdmin, loadAdmin, loadStats, setSourceActive, setStatus, shownDate, type Announcement, type Source, type Stats } from './announcements'
@@ -30,7 +31,10 @@ function StatsCard({ s }: { s: Stats }) {
   )
 }
 
-/** /admin: approve or reject detected Réo announcements, and watch source health. Only rows in `admins` get data (RLS). */
+/**
+ * /admin: moderate community posts (questions, experiences, site reviews), approve or reject detected Réo announcements,
+ * and watch source health. Only admins (public.is_admin(): `admins` or `admin_emails`) get data or can act (RLS).
+ */
 export default function AdminPage() {
   const { user, ready, signIn, signOut } = useAuth()
   const toast = useToast()
@@ -39,6 +43,9 @@ export default function AdminPage() {
   const [sources, setSources] = useState<Source[]>([])
   const [stats, setStats] = useState<Stats | null>(null)
   const [tab, setTab] = useState<Announcement['status']>('pending')
+  const [params, setParams] = useSearchParams()
+  const section = params.get('s') === 'avis' ? 'avis' : 'communaute'
+  const [postsPending, setPostsPending] = useState<number | null>(null)
 
   const refresh = useCallback(async () => {
     const r = await loadAdmin()
@@ -69,10 +76,19 @@ export default function AdminPage() {
     const shown = items.filter((a) => a.status === tab)
     const pending = items.filter((a) => a.status === 'pending').length
     const broken = sources.filter((s) => s.active && s.fail_count >= 3)
+    const sections = [['communaute', 'Communauté', postsPending ?? (stats && ['question', 'experience', 'review'].reduce((n, k) => n + (stats.posts[k + ':pending'] ?? 0), 0))], ['avis', 'Avis Réo', pending]] as const
     body = (
       <>
-        {pending > 0 && <div className="card warn" role="status"><b>🔔 {pending} document{pending > 1 ? 's' : ''} détecté{pending > 1 ? 's' : ''} à valider</b> : rien n’est public tant que tu ne l’as pas publié.</div>}
         {stats && <StatsCard s={stats} />}
+        <nav aria-label="Sections" style={{ display: 'flex', gap: '.5rem', flexWrap: 'wrap', margin: '0 0 1rem' }}>
+          {sections.map(([k, label, n]) => (
+            <button key={k} aria-current={section === k ? 'page' : undefined} className={`btn${section === k ? '' : ' alt'}`} onClick={() => setParams(k === 'communaute' ? {} : { s: k })}>
+              {label}{n ? ` (${n})` : ''}
+            </button>
+          ))}
+        </nav>
+        {section === 'communaute' ? <CommunityAdmin onPending={setPostsPending} /> : <>
+        {pending > 0 && <div className="card warn" role="status"><b>🔔 {pending} document{pending > 1 ? 's' : ''} détecté{pending > 1 ? 's' : ''} à valider</b> : rien n’est public tant que tu ne l’as pas publié.</div>}
         {broken.length > 0 && <div className="card warn" role="alert"><b>⚠️ Sources en échec (3 fois de suite ou plus) :</b> {broken.map((s) => s.name).join(', ')}</div>}
         <div role="tablist" style={{ display: 'flex', gap: '.5rem', flexWrap: 'wrap', margin: '0 0 1rem' }}>
           {TABS.map(([k, label]) => (
@@ -109,6 +125,7 @@ export default function AdminPage() {
             </tbody>
           </table>
         </div>
+        </>}
       </>
     )
   }
@@ -116,7 +133,7 @@ export default function AdminPage() {
   return (
     <main style={{ maxWidth: 900, margin: '0 auto', padding: '1rem' }}>
       <p><Link to="/">← Retour au site</Link></p>
-      <h2>Administration · Avis Réo</h2>
+      <h2>Administration</h2>
       {body}
     </main>
   )
