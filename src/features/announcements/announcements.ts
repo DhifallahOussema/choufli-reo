@@ -1,4 +1,5 @@
 import { supabase } from '../../lib/supabase'
+import { getPublicData } from '../../lib/publicData'
 
 export type Announcement = {
   id: string; title: string; url: string; source_name: string | null
@@ -22,6 +23,8 @@ export const byNewest = (a: Announcement, b: Announcement) => shownDate(b).local
 
 /** Approved announcements for the public list (RLS only returns approved rows to visitors). */
 export async function loadApproved(limit = 12): Promise<Announcement[]> {
+  const cached = await getPublicData()
+  if (cached) return (cached.announcements as Announcement[]).sort(byNewest).slice(0, limit)
   if (!supabase) return []
   const { data } = await supabase.from('announcements').select(COLS).eq('status', 'approved').order('detected_at', { ascending: false }).limit(50)
   return ((data ?? []) as Announcement[]).sort(byNewest).slice(0, limit)
