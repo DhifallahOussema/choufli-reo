@@ -1,11 +1,14 @@
 import { supabase } from '../../lib/supabase'
+import { getPublicData } from '../../lib/publicData'
+import { mergeFeed, postError, type Post } from './feed'
+import { mountTurnstile, passTurnstile } from './turnstile'
 
 /**
  * Community forms (questions, experiences, site reviews), wired to Supabase.
  * Posting needs a Google account; every post waits for moderation (status = pending) before it is public.
- * Keeps the original anti-spam: honeypot field, 3 s after page load, 8 s between posts (also enforced in the database).
+ * Keeps the original anti-spam: honeypot field, 3 s after page load, 8 s between posts (also enforced in the database),
+ * plus Cloudflare Turnstile when configured and the database caps (see migration 20261214000000_anti_abuse.sql).
  */
-type Post = { id: string; kind: string; body: string; display_name: string | null; answer: string | null; status: string; author_id: string }
 const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s)
 const esc = (s: string) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))
 const T0 = Date.now()
@@ -21,9 +24,16 @@ export function initCommunity(opts: { getUserId: () => string | null; openGate: 
 
   async function render() {
     if (!supabase) return
-    const { data } = await supabase.from('community_posts').select('id,kind,body,display_name,answer,status,author_id').in('kind', ['question', 'experience']).order('created_at', { ascending: false }).limit(100)
-    const posts = (data ?? []) as Post[]
+    const COLS = 'id,kind,body,display_name,answer,status,author_id,created_at'
     const mine = opts.getUserId()
+    // Public posts come from the CDN-cached copy; only the signed-in user's own posts are read live.
+    const cached = await getPublicData()
+    const [pub, own] = await Promise.all([
+      cached ? cached.community_posts as Post[]
+        : supabase.from('community_posts').select(COLS).eq('status', 'approved').in('kind', ['question', 'experience']).order('created_at', { ascending: false }).limit(100).then((r) => (r.data ?? []) as Post[]),
+      mine ? supabase.from('community_posts').select(COLS).eq('author_id', mine).in('kind', ['question', 'experience']).order('created_at', { ascending: false }).limit(20).then((r) => (r.data ?? []) as Post[]) : [],
+    ])
+    const posts = mergeFeed(pub, own)
     const tag = (p: Post) => (p.status === 'pending' && p.author_id === mine ? ' · En attente de validation' : '')
     const qs = posts.filter((p) => p.kind === 'question')
     const es = posts.filter((p) => p.kind === 'experience')
@@ -38,8 +48,11 @@ export function initCommunity(opts: { getUserId: () => string | null; openGate: 
     const uid = opts.getUserId()
     if (!uid) { opts.toast('Connecte-toi avec Google pour publier.'); opts.openGate(); return }
     if (!supabase) { opts.toast('Service indisponible pour le moment. Réessaie plus tard.'); return }
+    const ts = await passTurnstile(f)
+    if (ts === 'wait') { lastSub = 0; opts.toast('Vérification anti-robot en cours, réessaie dans un instant.'); return }
+    if (ts === 'fail') { lastSub = 0; opts.toast('Vérification anti-robot échouée. Recharge la page et réessaie.'); return }
     const { error } = await supabase.from('community_posts').insert({ kind, body: body.trim(), display_name: name.trim() || null, rating, author_id: uid })
-    if (error) { opts.toast(/rate|wait|limit/i.test(error.message) ? 'Doucement, mrigel : réessaie dans quelques secondes.' : 'Envoi impossible pour le moment. Réessaie.'); return }
+    if (error) { opts.toast(postError(error.message)); return }
     f.reset(); opts.toast(thanks); render()
   }
 
@@ -51,6 +64,8 @@ export function initCommunity(opts: { getUserId: () => string | null; openGate: 
   // Star rating mirrors the chosen radio into the hidden field (from cm-js).
   document.querySelectorAll<HTMLInputElement>('#communaute .st5 input').forEach((r) => r.addEventListener('change', () => { $<HTMLInputElement>('#an')!.value = r.value }))
   fA.addEventListener('reset', () => setTimeout(() => { $<HTMLInputElement>('#an')!.value = '' }))
+  mountTurnstile([fQ, fE, fA])
   render()
   return render
 }
+

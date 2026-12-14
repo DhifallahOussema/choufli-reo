@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { supabase } from '../../lib/supabase'
+import { getPublicData } from '../../lib/publicData'
 import guide from '../../content/guide.json'
 import dynamic from '../../content/dynamic.json'
 import { RAW_FILIERES } from '../../content/filieres'
@@ -41,7 +42,25 @@ function setReobotDocs(c: Pick<Content, 'faq' | 'chapters'>) {
 }
 setReobotDocs(fallback)
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Row = any
+/** Maps the content tables to the app's shape; an empty table keeps the bundled fallback. */
+function toContent(r: { ch: Row[]; fq: Row[]; un: Row[]; st: Row[]; kb: Row[]; tx: Row[] }): Content {
+  return {
+    chapters: r.ch.length ? r.ch.map((x) => ({ title: x.title, body: x.body, ctaUniversities: x.cta_universities })) : fallback.chapters,
+    faq: r.fq.length ? r.fq.map((x) => ({ q: x.question, a: x.answer })) : fallback.faq,
+    universities: r.un.length ? r.un.map((x) => ({ name: x.name, icon: x.icon, siteUrl: x.site_url, noticeUrl: x.notice_url, noticeLabel: x.notice_label })) : fallback.universities,
+    steps: r.st.length ? r.st : fallback.steps,
+    kb: r.kb.length ? r.kb : fallback.kb,
+    texts: { ...fallback.texts, ...Object.fromEntries(r.tx.map((x) => [x.key, x.value])) },
+  }
+}
+
 async function load(): Promise<Content | null> {
+  // 1. CDN-cached copy (no database hit for most visitors).
+  const p = await getPublicData()
+  if (p) return toContent({ ch: p.guide_chapters, fq: p.faq_items, un: p.universities, st: p.procedure_steps, kb: p.reobot_kb, tx: p.site_texts })
+  // 2. Direct from Supabase (local dev, or if the function is down).
   if (!supabase) return null
   const q = (t: string, order: string) => supabase!.from(t).select('*').eq('published', true).order(order)
   const [ch, fq, un, st, kb, tx] = await Promise.all([
@@ -49,14 +68,7 @@ async function load(): Promise<Content | null> {
     q('procedure_steps', 'step_no'), q('reobot_kb', 'sort_order'), supabase.from('site_texts').select('key,value'),
   ])
   if ([ch, fq, un, st, kb, tx].some((r) => r.error)) return null
-  return {
-    chapters: ch.data!.length ? ch.data!.map((r) => ({ title: r.title, body: r.body, ctaUniversities: r.cta_universities })) : fallback.chapters,
-    faq: fq.data!.length ? fq.data!.map((r) => ({ q: r.question, a: r.answer })) : fallback.faq,
-    universities: un.data!.length ? un.data!.map((r) => ({ name: r.name, icon: r.icon, siteUrl: r.site_url, noticeUrl: r.notice_url, noticeLabel: r.notice_label })) : fallback.universities,
-    steps: st.data!.length ? st.data! : fallback.steps,
-    kb: kb.data!.length ? kb.data! : fallback.kb,
-    texts: { ...fallback.texts, ...Object.fromEntries(tx.data!.map((r) => [r.key, r.value])) },
-  }
+  return toContent({ ch: ch.data!, fq: fq.data!, un: un.data!, st: st.data!, kb: kb.data!, tx: tx.data! })
 }
 
 export function ContentProvider({ children }: { children: ReactNode }) {

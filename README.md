@@ -66,3 +66,14 @@ If Supabase is unreachable, the app falls back to the content bundled in `src/co
 - `src/features/` – React components: content loading, guide, procedure, universities, community.
 - `src/app/` – layout, auth, theme, toast. `src/lib/` – Supabase client, synced storage, routes.
 - `supabase/` – schema migration and seed. `scripts/generate-seed.mjs` rebuilds the seed from `src/content/`.
+
+## Anti-abuse (free tier)
+
+- **Database** (`20261214000000_anti_abuse.sql`): visitors can only read; posts are limited to 1 per 8 s, 20 per day and 5 waiting for review per user, and 200 per hour site-wide. Study data: max 50 keys per user, 64 KB per value. Tune the numbers in `security_settings` (Table Editor).
+- **CDN cache**: public data (content, approved announcements, approved posts) is served by the Netlify function `public-content` and cached at Netlify's CDN for 5 minutes, so visits don't hit Supabase. Edits in Supabase show up within ~5 minutes.
+- **Turnstile** (Cloudflare, free) on the community forms:
+  1. Cloudflare dashboard → Turnstile → Add widget: hostnames `chouflireo.com`, `www.chouflireo.com`, `chouflireo.netlify.app`; mode **Managed**.
+  2. Netlify → Site configuration → Environment variables: `VITE_TURNSTILE_SITE_KEY` = the site key, then redeploy.
+  3. Supabase → Edge Functions → Secrets: `TURNSTILE_SECRET_KEY` = the secret key.
+  4. Test a post, then in `security_settings` set `turnstile_required = true` so the database refuses posts without a fresh check.
+- **Headers**: see `netlify.toml` (HSTS, no framing, nosniff, long cache for hashed assets).
